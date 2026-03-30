@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Game - All in One</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            color: #333;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        /* Login Styles */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .btn-small {
+            width: auto;
+            padding: 10px 20px;
+            font-size: 0.9em;
+            display: inline-block;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Subject/Grade Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: #f7f7f7;
+            border: 3px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #e8eeff 0%, #f0f0ff 100%);
+        }
+
+        .card-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .card-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .card-desc {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        /* Quiz Styles */
+        .question-box {
+            background: #f7f7f7;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background: white;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.correct {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .option.incorrect {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 3em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 30px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin: 5px;
+            font-size: 0.9em;
+        }
+
+        .badge-subject {
+            background: #667eea;
+            color: white;
+        }
+
+        .badge-grade {
+            background: #10b981;
+            color: white;
+        }
+
+        /* Admin Styles */
+        .admin-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: #f7f7f7;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .question-item {
+            background: #f7f7f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .question-item h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .question-item ul {
+            margin: 10px 0 10px 20px;
+            color: #666;
+        }
+
+        .question-item ul li {
+            margin: 5px 0;
+        }
+
+        .correct-answer {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-edit {
+            background: #3b82f6;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LOGIN SECTION -->
+        <div id="login-section" class="section active">
+            <h1>🎮 Quiz Game</h1>
+            
+            <div id="message" class="message"></div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showLoginTab('user')">👤 User Login</button>
+                <button class="tab-btn" onclick="showLoginTab('admin')">👨‍💼 Admin</button>
+            </div>
+
+            <!-- User Login -->
+            <div id="user-login" class="section active">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="user-username" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="user-password" placeholder="Enter password">
+                </div>
+                <button class="btn" onclick="userLogin()">Login as User</button>
+                <button class="btn btn-secondary" onclick="showSection('register-section')">Register New Account</button>
+                <button class="btn btn-secondary" onclick="quickSetup()">🚀 Quick Setup (Create Test Users)</button>
+                <button class="btn btn-secondary" onclick="resetAllData()" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">🔄 Reset All Data (Fix Issues)</button>
+            </div>
+
+            <!-- Admin Login -->
+            <div id="admin-login" class="section">
+                <div class="form-group">
+                    <label>Admin Username</label>
+                    <input type="text" id="admin-username" value="admin">
+                </div>
+                <div class="form-group">
+                    <label>Admin Password</label>
+                    <input type="password" id="admin-password" value="admin123">
+                </div>
+                <button class="btn" onclick="adminLogin()">Login as Admin</button>
+            </div>
+        </div>
+
+        <!-- REGISTER SECTION -->
+        <div id="register-section" class="section">
+            <h1>📝 Register</h1>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="reg-username">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="reg-email">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-password">
+            </div>
+            <button class="btn" onclick="register()">Register</button>
+            <button class="btn btn-secondary" onclick="showSection('login-section')">Back to Login</button>
+        </div>
+
+        <!-- QUIZ SUBJECT SELECTION -->
+        <div id="subject-section" class="section">
+            <h1>🎮 Quiz Game</h1>
+            <p style="text-align:center; color:#666;">Welcome, <span id="username-display"></span>! <button class="btn-small" onclick="logout()">Logout</button></p>
+            
+            <h3>📚 Step 1: Select Subject</h3>
+            <div id="subject-grid" class="card-grid"></div>
+
+            <!-- Grade Selection -->
+            <div id="grade-selection" style="display:none;">
+                <h3>🎓 Step 2: Select Grade Level</h3>
+                <div class="card-grid">
+                    <div class="card active" onclick="selectGrade(5)">
+                        <div class="card-icon">📘</div>
+                        <div class="card-name">Grade 5</div>
+                        <div class="card-desc">Beginner</div>
+                    </div>
+                    <div class="card" onclick="selectGrade(6)">
+                        <div class="card-icon">📗</div>
+                        <div class="card-name">Grade 6</div>
+                        <div class="card-desc">Intermediate</div>
+                    </div>
+                    <div class="card" onclick="selectGrade(7)">
+                        <div class="card-icon">📕</div>
+                        <div class="card-name">Grade 7</div>
+                        <div class="card-desc">Advanced</div>
+                    </div>
+                </div>
+
+                <h3>⏱️ Step 3: Select Timer Mode</h3>
+                <div class="card-grid">
+                    <div class="card active" onclick="selectTimer(0)">
+                        <div class="card-icon">🌟</div>
+                        <div class="card-name">Practice</div>
+                        <div class="card-desc">No timer</div>
+                    </div>
+                    <div class="card" onclick="selectTimer(30)">
+                        <div class="card-icon">⚡</div>
+                        <div class="card-name">Timed</div>
+                        <div class="card-desc">30 sec</div>
+                    </div>
+                    <div class="card" onclick="selectTimer(15)">
+                        <div class="card-icon">🔥</div>
+                        <div class="card-name">Challenge</div>
+                        <div class="card-desc">15 sec</div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="startQuiz()">🚀 Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- QUIZ SECTION -->
+        <div id="quiz-section" class="section">
+            <div style="text-align:center; margin-bottom:20px;">
+                <span class="badge badge-subject" id="quiz-subject-badge"></span>
+                <span class="badge badge-grade" id="quiz-grade-badge"></span>
+            </div>
+            
+            <div class="question-box">
+                <div id="timer-display" style="text-align:center; font-size:2em; color:#667eea; margin-bottom:15px;"></div>
+                <div class="question-text" id="question-text"></div>
+                <div id="options-container"></div>
+            </div>
+
+            <div style="text-align:center;">
+                <p>Question <span id="q-num">1</span> of <span id="q-total">10</span> | Score: <span id="current-score">0</span></p>
+                <button class="btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Next Question →</button>
+            </div>
+        </div>
+
+        <!-- RESULT SECTION -->
+        <div id="result-section" class="section">
+            <h1>🎉 Quiz Complete!</h1>
+            <div style="text-align:center;">
+                <span class="badge badge-subject" id="result-subject-badge"></span>
+                <span class="badge badge-grade" id="result-grade-badge"></span>
+            </div>
+            
+            <div class="score-display" id="final-score">0/10</div>
+            <h2 style="text-align:center;" id="performance-text"></h2>
+            
+            <button class="btn" onclick="showSection('subject-section')">🔄 Play Again</button>
+            <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- ADMIN SECTION -->
+        <div id="admin-section" class="section">
+            <h1>👨‍💼 Admin Panel</h1>
+            <p style="text-align:right;"><button class="btn-small" onclick="logout()">Logout</button></p>
+
+            <div class="admin-nav">
+                <button class="nav-btn active" onclick="showAdminTab('subjects')">📚 Subjects</button>
+                <button class="nav-btn" onclick="showAdminTab('questions')">📝 Questions</button>
+                <button class="nav-btn" onclick="showAdminTab('users')">👥 Users</button>
+            </div>
+
+            <!-- Subjects Tab -->
+            <div id="admin-subjects" class="section active">
+                <h2>Manage Subjects</h2>
+                <button class="btn" onclick="openSubjectModal()">+ Add New Subject</button>
+                <div id="subjects-list" style="margin-top:20px;"></div>
+            </div>
+
+            <!-- Questions Tab -->
+            <div id="admin-questions" class="section">
+                <h2>Manage Questions</h2>
+                <button class="btn" onclick="openQuestionModal()">+ Add New Question</button>
+                <div id="questions-list" style="margin-top:20px;"></div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="admin-users" class="section">
+                <h2>User Management</h2>
+                <div id="users-list"></div>
+            </div>
+        </div>
+
+        <!-- Subject Modal -->
+        <div id="subject-modal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeSubjectModal()">&times;</span>
+                <h2 id="subject-modal-title">Add New Subject</h2>
+                <div class="form-group">
+                    <label>Subject Name</label>
+                    <input type="text" id="subject-name" placeholder="e.g., Physics">
+                </div>
+                <div class="form-group">
+                    <label>Subject Icon (Emoji)</label>
+                    <input type="text" id="subject-icon" placeholder="e.g., ⚛️" maxlength="2">
+                </div>
+                <button class="btn" onclick="saveSubject()">Save Subject</button>
+                <button class="btn btn-secondary" onclick="closeSubjectModal()">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Question Modal -->
+        <div id="question-modal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeQuestionModal()">&times;</span>
+                <h2 id="question-modal-title">Add New Question</h2>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="question-subject"></select>
+                </div>
+                <div class="form-group">
+                    <label>Grade Level</label>
+                    <select id="question-grade">
+                        <option value="5">📘 Grade 5 (Beginner)</option>
+                        <option value="6">📗 Grade 6 (Intermediate)</option>
+                        <option value="7">📕 Grade 7 (Advanced)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Question</label>
+                    <textarea id="question-text-input" placeholder="Enter your question"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Option 1</label>
+                    <input type="text" id="option-0" placeholder="First option">
+                </div>
+                <div class="form-group">
+                    <label>Option 2</label>
+                    <input type="text" id="option-1" placeholder="Second option">
+                </div>
+                <div class="form-group">
+                    <label>Option 3</label>
+                    <input type="text" id="option-2" placeholder="Third option">
+                </div>
+                <div class="form-group">
+                    <label>Option 4</label>
+                    <input type="text" id="option-3" placeholder="Fourth option">
+                </div>
+                <div class="form-group">
+                    <label>Correct Answer</label>
+                    <select id="question-correct">
+                        <option value="0">Option 1</option>
+                        <option value="1">Option 2</option>
+                        <option value="2">Option 3</option>
+                        <option value="3">Option 4</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="saveQuestion()">Save Question</button>
+                <button class="btn btn-secondary" onclick="closeQuestionModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data
+        function initData() {
+            if (!localStorage.getItem('quizUsers')) {
+                localStorage.setItem('quizUsers', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('quizAdmin')) {
+                localStorage.setItem('quizAdmin', JSON.stringify({username: 'admin', password: 'admin123'}));
+            }
+            if (!localStorage.getItem('quizSubjects')) {
+                localStorage.setItem('quizSubjects', JSON.stringify([
+                    { id: 'general', name: 'General Knowledge', icon: '🌍' },
+                    { id: 'science', name: 'Science', icon: '🔬' },
+                    { id: 'math', name: 'Mathematics', icon: '🔢' },
+                    { id: 'history', name: 'History', icon: '📜' },
+                    { id: 'geography', name: 'Geography', icon: '🗺️' }
+                ]));
+            }
+            if (!localStorage.getItem('quizQuestions')) {
+                localStorage.setItem('quizQuestions', JSON.stringify([
+                    // General Knowledge - Grade 5
+                    { subject: 'general', grade: 5, question: "What is the capital of France?", options: ["London", "Berlin", "Paris", "Madrid"], correct: 2 },
+                    { subject: 'general', grade: 5, question: "How many continents are there?", options: ["5", "6", "7", "8"], correct: 2 },
+                    // General Knowledge - Grade 6
+                    { subject: 'general', grade: 6, question: "Which planet is the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Saturn"], correct: 1 },
+                    { subject: 'general', grade: 6, question: "Who invented the telephone?", options: ["Edison", "Bell", "Tesla", "Marconi"], correct: 1 },
+                    // General Knowledge - Grade 7
+                    { subject: 'general', grade: 7, question: "Who painted Mona Lisa?", options: ["Van Gogh", "Da Vinci", "Picasso", "Michelangelo"], correct: 1 },
+                    { subject: 'general', grade: 7, question: "What is the currency of Japan?", options: ["Yuan", "Won", "Yen", "Rupee"], correct: 2 },
+                    
+                    // Science - Grade 5
+                    { subject: 'science', grade: 5, question: "What is H2O?", options: ["Water", "Hydrogen", "Oxygen", "Salt"], correct: 0 },
+                    { subject: 'science', grade: 5, question: "How many legs does a spider have?", options: ["6", "8", "10", "12"], correct: 1 },
+                    // Science - Grade 6
+                    { subject: 'science', grade: 6, question: "What is photosynthesis?", options: ["Breathing", "Eating", "Making food", "Growing"], correct: 2 },
+                    { subject: 'science', grade: 6, question: "What is the boiling point of water?", options: ["90°C", "100°C", "110°C", "120°C"], correct: 1 },
+                    // Science - Grade 7
+                    { subject: 'science', grade: 7, question: "Smallest unit of life?", options: ["Atom", "Molecule", "Cell", "Organ"], correct: 2 },
+                    { subject: 'science', grade: 7, question: "What is DNA?", options: ["Sugar", "Protein", "Genetic code", "Water"], correct: 2 },
+                    
+                    // Math - Grade 5
+                    { subject: 'math', grade: 5, question: "What is 12 + 8?", options: ["18", "19", "20", "21"], correct: 2 },
+                    { subject: 'math', grade: 5, question: "What is 5 × 6?", options: ["25", "30", "35", "40"], correct: 1 },
+                    // Math - Grade 6
+                    { subject: 'math', grade: 6, question: "What is 15 × 8?", options: ["120", "115", "125", "130"], correct: 0 },
+                    { subject: 'math', grade: 6, question: "What is 25% of 80?", options: ["15", "20", "25", "30"], correct: 1 },
+                    // Math - Grade 7
+                    { subject: 'math', grade: 7, question: "Square root of 144?", options: ["11", "12", "13", "14"], correct: 1 },
+                    { subject: 'math', grade: 7, question: "What is 2³?", options: ["6", "8", "9", "12"], correct: 1 },
+                    
+                    // History - Grade 5
+                    { subject: 'history', grade: 5, question: "Who discovered America?", options: ["Columbus", "Vespucci", "Magellan", "Drake"], correct: 0 },
+                    { subject: 'history', grade: 5, question: "How many world wars were there?", options: ["1", "2", "3", "4"], correct: 1 },
+                    // History - Grade 6
+                    { subject: 'history', grade: 6, question: "First President of USA?", options: ["Jefferson", "Washington", "Adams", "Franklin"], correct: 1 },
+                    { subject: 'history', grade: 6, question: "When did WW1 start?", options: ["1912", "1914", "1916", "1918"], correct: 1 },
+                    // History - Grade 7
+                    { subject: 'history', grade: 7, question: "When did WW2 end?", options: ["1943", "1944", "1945", "1946"], correct: 2 },
+                    { subject: 'history', grade: 7, question: "Who built the Great Wall?", options: ["Japan", "China", "Korea", "Mongolia"], correct: 1 },
+                    
+                    // Geography - Grade 5
+                    { subject: 'geography', grade: 5, question: "Largest ocean?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], correct: 3 },
+                    { subject: 'geography', grade: 5, question: "Capital of Italy?", options: ["Venice", "Rome", "Milan", "Naples"], correct: 1 },
+                    // Geography - Grade 6
+                    { subject: 'geography', grade: 6, question: "Longest river?", options: ["Amazon", "Nile", "Yangtze", "Mississippi"], correct: 1 },
+                    { subject: 'geography', grade: 6, question: "Mount Everest is in?", options: ["India", "Nepal", "China", "Tibet"], correct: 1 },
+                    // Geography - Grade 7
+                    { subject: 'geography', grade: 7, question: "Capital of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], correct: 2 },
+                    { subject: 'geography', grade: 7, question: "Smallest continent?", options: ["Europe", "Australia", "Antarctica", "Africa"], correct: 1 }
+                ]));
+            }
+        }
+
+        initData();
+
+        // Current state
+        let currentUser = null;
+        let selectedSubject = null;
+        let selectedGrade = 5;
+        let selectedTimer = 0;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval = null;
+
+        // Helper functions
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message show ${type}`;
+            setTimeout(() => msg.classList.remove('show'), 3000);
+        }
+
+        function showLoginTab(tab) {
+            document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('user-login').classList.toggle('active', tab === 'user');
+            document.getElementById('admin-login').classList.toggle('active', tab === 'admin');
+        }
+
+        // Quick Setup
+        function quickSetup() {
+            const users = [
+                {username: 'student1', email: 'student1@test.com', password: 'pass123'},
+                {username: 'student2', email: 'student2@test.com', password: 'pass123'},
+                {username: 'demo', email: 'demo@test.com', password: 'demo123'}
+            ];
+            localStorage.setItem('quizUsers', JSON.stringify(users));
+            showMessage('✅ Test users created! Login: student1/pass123 or demo/demo123', 'success');
+        }
+
+        // Reset All Data
+        function resetAllData() {
+            if (confirm('⚠️ This will DELETE ALL data (users, questions, subjects) and reload fresh data. Continue?')) {
+                localStorage.clear();
+                initData();
+                quickSetup();
+                showMessage('✅ All data reset! Fresh questions with grade levels loaded. Login: student1/pass123', 'success');
+            }
+        }
+
+        // User Registration
+        function register() {
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            if (!username || !email || !password) {
+                showMessage('❌ Please fill all fields', 'error');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('quizUsers'));
+            if (users.some(u => u.username === username)) {
+                showMessage('❌ Username already exists', 'error');
+                return;
+            }
+
+            users.push({username, email, password});
+            localStorage.setItem('quizUsers', JSON.stringify(users));
+            showMessage('✅ Registration successful!', 'success');
+            setTimeout(() => showSection('login-section'), 1500);
+        }
+
+        // User Login
+        function userLogin() {
+            const username = document.getElementById('user-username').value.trim();
+            const password = document.getElementById('user-password').value;
+
+            const users = JSON.parse(localStorage.getItem('quizUsers'));
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                document.getElementById('username-display').textContent = username;
+                loadSubjects();
+                showSection('subject-section');
+                showMessage('✅ Login successful!', 'success');
+            } else {
+                showMessage('❌ Invalid credentials', 'error');
+            }
+        }
+
+        // Admin Login
+        function adminLogin() {
+            const username = document.getElementById('admin-username').value.trim();
+            const password = document.getElementById('admin-password').value;
+
+            const admin = JSON.parse(localStorage.getItem('quizAdmin'));
+            if (username === admin.username && password === admin.password) {
+                currentUser = {isAdmin: true};
+                loadAdminData();
+                showSection('admin-section');
+                showMessage('✅ Admin login successful!', 'success');
+            } else {
+                showMessage('❌ Invalid admin credentials', 'error');
+            }
+        }
+
+        // Logout
+        function logout() {
+            currentUser = null;
+            selectedSubject = null;
+            showSection('login-section');
+        }
+
+        // Load Subjects
+        function loadSubjects() {
+            const subjects = JSON.parse(localStorage.getItem('quizSubjects'));
+            const questions = JSON.parse(localStorage.getItem('quizQuestions'));
+            const grid = document.getElementById('subject-grid');
+            grid.innerHTML = '';
+
+            subjects.forEach(subject => {
+                const count = questions.filter(q => q.subject === subject.id).length;
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-icon">${subject.icon}</div>
+                    <div class="card-name">${subject.name}</div>
+                    <div class="card-desc">${count} questions</div>
+                `;
+                card.onclick = () => selectSubject(subject);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectSubject(subject) {
+            selectedSubject = subject;
+            document.querySelectorAll('#subject-grid .card').forEach(c => c.classList.remove('active'));
+            event.target.closest('.card').classList.add('active');
+            document.getElementById('grade-selection').style.display = 'block';
+        }
+
+        function selectGrade(grade) {
+            selectedGrade = grade;
+            document.querySelectorAll('#grade-selection .card-grid')[0].querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            event.target.closest('.card').classList.add('active');
+        }
+
+        function selectTimer(seconds) {
+            selectedTimer = seconds;
+            document.querySelectorAll('#grade-selection .card-grid')[1].querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            event.target.closest('.card').classList.add('active');
+        }
+
+        // Start Quiz
+        function startQuiz() {
+            if (!selectedSubject) {
+                alert('Please select a subject!');
+                return;
+            }
+
+            const allQuestions = JSON.parse(localStorage.getItem('quizQuestions'));
+            currentQuestions = allQuestions.filter(q => q.subject === selectedSubject.id && q.grade === selectedGrade);
+
+            if (currentQuestions.length === 0) {
+                alert(`No Grade ${selectedGrade} questions for ${selectedSubject.name}. Try another grade.`);
+                return;
+            }
+
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('quiz-subject-badge').textContent = `${selectedSubject.icon} ${selectedSubject.name}`;
+            document.getElementById('quiz-grade-badge').textContent = `📘 Grade ${selectedGrade}`;
+            showSection('quiz-section');
+            loadQuestion();
+        }
+
+        // Load Question
+        function loadQuestion() {
+            const q = currentQuestions[currentQuestionIndex];
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('q-num').textContent = currentQuestionIndex + 1;
+            document.getElementById('q-total').textContent = currentQuestions.length;
+            document.getElementById('current-score').textContent = score;
+            document.getElementById('next-btn').style.display = 'none';
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = option;
+                div.onclick = () => selectAnswer(index, q.correct);
+                container.appendChild(div);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            if (selectedTimer === 0) {
+                document.getElementById('timer-display').textContent = '';
+                return;
+            }
+
+            let timeLeft = selectedTimer;
+            document.getElementById('timer-display').textContent = `⏱️ ${timeLeft}s`;
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-display').textContent = `⏱️ ${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    selectAnswer(-1, currentQuestions[currentQuestionIndex].correct);
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(selected, correct) {
+            clearInterval(timerInterval);
+            const options = document.querySelectorAll('#options-container .option');
+            
+            options.forEach((opt, i) => {
+                opt.classList.add('disabled');
+                if (i === correct) opt.classList.add('correct');
+                else if (i === selected) opt.classList.add('incorrect');
+            });
+
+            if (selected === correct) score++;
+            document.getElementById('current-score').textContent = score;
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const percentage = Math.round((score / currentQuestions.length) * 100);
+            document.getElementById('result-subject-badge').textContent = `${selectedSubject.icon} ${selectedSubject.name}`;
+            document.getElementById('result-grade-badge').textContent = `📘 Grade ${selectedGrade}`;
+            document.getElementById('final-score').textContent = `${score}/${currentQuestions.length}`;
+            
+            let perfText = percentage >= 80 ? '🌟 Excellent!' : percentage >= 60 ? '👍 Good Job!' : '💪 Keep Practicing!';
+            document.getElementById('performance-text').textContent = perfText + ` (${percentage}%)`;
+            
+            showSection('result-section');
+        }
+
+        // Admin Functions
+        let editingSubjectId = null;
+        let editingQuestionIndex = null;
+
+        function showAdminTab(tab) {
+            document.querySelectorAll('.admin-nav .nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('admin-subjects').classList.toggle('active', tab === 'subjects');
+            document.getElementById('admin-questions').classList.toggle('active', tab === 'questions');
+            document.getElementById('admin-users').classList.toggle('active', tab === 'users');
+        }
+
+        function loadAdminData() {
+            loadSubjectsList();
+            loadQuestionsList();
+            loadUsersList();
+        }
+
+        // SUBJECT MANAGEMENT
+        function openSubjectModal(subjectId = null) {
+            editingSubjectId = subjectId;
+            document.getElementById('subject-modal-title').textContent = subjectId ? 'Edit Subject' : 'Add New Subject';
+            
+            if (subjectId) {
+                const subjects = JSON.parse(localStorage.getItem('quizSubjects'));
+                const subject = subjects.find(s => s.id === subjectId);
+                document.getElementById('subject-name').value = subject.name;
+                document.getElementById('subject-icon').value = subject.icon;
+            } else {
+                document.getElementById('subject-name').value = '';
+                document.getElementById('subject-icon').value = '';
+            }
+            
+            document.getElementById('subject-modal').classList.add('active');
+        }
+
+        function closeSubjectModal() {
+            document.getElementById('subject-modal').classList.remove('active');
+            editingSubjectId = null;
+        }
+
+        function saveSubject() {
+            const name = document.getElementById('subject-name').value.trim();
+            const icon = document.getElementById('subject-icon').value.trim();
+            
+            if (!name || !icon) {
+                alert('Please fill all fields!');
+                return;
+            }
+            
+            const subjects = JSON.parse(localStorage.getItem('quizSubjects'));
+            const id = editingSubjectId || name.toLowerCase().replace(/\s+/g, '-');
+            
+            if (editingSubjectId) {
+                // Edit existing
+                const index = subjects.findIndex(s => s.id === editingSubjectId);
+                subjects[index] = {id, name, icon};
+            } else {
+                // Add new
+                if (subjects.some(s => s.id === id)) {
+                    alert('Subject with this name already exists!');
+                    return;
+                }
+                subjects.push({id, name, icon});
+            }
+            
+            localStorage.setItem('quizSubjects', JSON.stringify(subjects));
+            closeSubjectModal();
+            loadSubjectsList();
+            loadSubjects(); // Refresh user subject list
+            alert('✅ Subject saved successfully!');
+        }
+
+        function loadSubjectsList() {
+            const subjects = JSON.parse(localStorage.getItem('quizSubjects'));
+            const questions = JSON.parse(localStorage.getItem('quizQuestions'));
+            const list = document.getElementById('subjects-list');
+            
+            if (subjects.length === 0) {
+                list.innerHTML = '<div class="empty-state">No subjects yet. Add your first subject!</div>';
+                return;
+            }
+            
+            list.innerHTML = subjects.map(s => {
+                const count = questions.filter(q => q.subject === s.id).length;
+                return `
+                    <div class="question-item">
+                        <h4>${s.icon} ${s.name}</h4>
+                        <p style="color:#666;">${count} questions</p>
+                        <div class="action-btns">
+                            <button class="btn-edit" onclick="openSubjectModal('${s.id}')">Edit</button>
+                            <button class="btn-delete" onclick="deleteSubject('${s.id}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteSubject(id) {
+            const questions = JSON.parse(localStorage.getItem('quizQuestions'));
+            const hasQuestions = questions.some(q => q.subject === id);
+            
+            if (hasQuestions) {
+                if (!confirm('⚠️ This subject has questions. Deleting it will also delete all its questions. Continue?')) {
+                    return;
+                }
+                // Delete questions for this subject
+                const updatedQuestions = questions.filter(q => q.subject !== id);
+                localStorage.setItem('quizQuestions', JSON.stringify(updatedQuestions));
+            } else {
+                if (!confirm('Delete this subject?')) return;
+            }
+            
+            const subjects = JSON.parse(localStorage.getItem('quizSubjects'));
+            localStorage.setItem('quizSubjects', JSON.stringify(subjects.filter(s => s.id !== id)));
+            loadSubjectsList();
+            loadQuestionsList();
+            loadSubjects(); // Refresh user subject list
+            alert('✅ Subject deleted successfully!');
+        }
+
+        // QUESTION MANAGEMENT
+        function openQuestionModal(questionIndex = null) {
+            editingQuestionIndex = questionIndex;
+            document.getElementById('question-modal-title').textContent = questionIndex !== null ? 'Edit Question' : 'Add New Question';
+            
+            // Populate subject dropdown
+            const subjects = JSON.parse(localStorage.getItem('quizSubjects'));
+            const subjectSelect = document.getElementById('question-subject');
+            subjectSelect.innerHTML = subjects.map(s => `<option value="${s.id}">${s.icon} ${s.name}</option>`).join('');
+            
+            if (questionIndex !== null) {
+                // Load existing question data
+                const questions = JSON.parse(localStorage.getItem('quizQuestions'));
+                const q = questions[questionIndex];
+                document.getElementById('question-subject').value = q.subject;
+                document.getElementById('question-grade').value = q.grade;
+                document.getElementById('question-text-input').value = q.question;
+                document.getElementById('option-0').value = q.options[0];
+                document.getElementById('option-1').value = q.options[1];
+                document.getElementById('option-2').value = q.options[2];
+                document.getElementById('option-3').value = q.options[3];
+                document.getElementById('question-correct').value = q.correct;
+            } else {
+                // Clear form
+                document.getElementById('question-grade').value = '5';
+                document.getElementById('question-text-input').value = '';
+                document.getElementById('option-0').value = '';
+                document.getElementById('option-1').value = '';
+                document.getElementById('option-2').value = '';
+                document.getElementById('option-3').value = '';
+                document.getElementById('question-correct').value = '0';
+            }
+            
+            document.getElementById('question-modal').classList.add('active');
+        }
+
+        function closeQuestionModal() {
+            document.getElementById('question-modal').classList.remove('active');
+            editingQuestionIndex = null;
+        }
+
+        function saveQuestion() {
+            const subject = document.getElementById('question-subject').value;
+            const grade = parseInt(document.getElementById('question-grade').value);
+            const question = document.getElementById('question-text-input').value.trim();
+            const options = [
+                document.getElementById('option-0').value.trim(),
+                document.getElementById('option-1').value.trim(),
+                document.getElementById('option-2').value.trim(),
+                document.getElementById('option-3').value.trim()
+            ];
+            const correct = parseInt(document.getElementById('question-correct').value);
+            
+            if (!question || options.some(o => !o)) {
+                alert('Please fill all fields!');
+                return;
+            }
+            
+            const questions = JSON.parse(localStorage.getItem('quizQuestions'));
+            const newQuestion = {subject, grade, question, options, correct};
+            
+            if (editingQuestionIndex !== null) {
+                // Edit existing
+                questions[editingQuestionIndex] = newQuestion;
+            } else {
+                // Add new
+                questions.push(newQuestion);
+            }
+            
+            localStorage.setItem('quizQuestions', JSON.stringify(questions));
+            closeQuestionModal();
+            loadQuestionsList();
+            loadSubjectsList(); // Refresh to update question counts
+            alert('✅ Question saved successfully!');
+        }
+
+        function loadQuestionsList() {
+            const questions = JSON.parse(localStorage.getItem('quizQuestions'));
+            const subjects = JSON.parse(localStorage.getItem('quizSubjects'));
+            const list = document.getElementById('questions-list');
+            
+            if (questions.length === 0) {
+                list.innerHTML = '<div class="empty-state">No questions yet. Add your first question!</div>';
+                return;
+            }
+            
+            list.innerHTML = questions.map((q, i) => {
+                const subject = subjects.find(s => s.id === q.subject);
+                const gradeIcon = q.grade === 5 ? '📘' : q.grade === 6 ? '📗' : '📕';
+                return `
+                    <div class="question-item">
+                        <div>
+                            <span class="badge badge-subject">${subject?.icon || '📝'} ${subject?.name || q.subject}</span>
+                            <span class="badge badge-grade">${gradeIcon} Grade ${q.grade}</span>
+                        </div>
+                        <h4>Q${i+1}: ${q.question}</h4>
+                        <ul>
+                            ${q.options.map((opt, idx) => `<li class="${idx === q.correct ? 'correct-answer' : ''}">${opt} ${idx === q.correct ? '✓' : ''}</li>`).join('')}
+                        </ul>
+                        <div class="action-btns">
+                            <button class="btn-edit" onclick="openQuestionModal(${i})">Edit</button>
+                            <button class="btn-delete" onclick="deleteQuestion(${i})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteQuestion(index) {
+            if (!confirm('Delete this question?')) return;
+            
+            const questions = JSON.parse(localStorage.getItem('quizQuestions'));
+            questions.splice(index, 1);
+            localStorage.setItem('quizQuestions', JSON.stringify(questions));
+            loadQuestionsList();
+            loadSubjectsList(); // Refresh to update question counts
+            alert('✅ Question deleted successfully!');
+        }
+
+        function loadUsersList() {
+            const users = JSON.parse(localStorage.getItem('quizUsers'));
+            const list = document.getElementById('users-list');
+            
+            if (users.length === 0) {
+                list.innerHTML = '<div class="empty-state">No users registered yet.</div>';
+                return;
+            }
+            
+            list.innerHTML = users.map(u => `
+                <div class="question-item">
+                    <h4>👤 ${u.username}</h4>
+                    <p style="color:#666;">📧 ${u.email}</p>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
